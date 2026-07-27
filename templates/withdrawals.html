@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-xl mx-auto space-y-5">
+
+    <!-- Header Navigation -->
+    <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
+        <a href="/profile" class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-gray-300 hover:text-white hover:bg-slate-700 transition">
+            <i class="fa-solid fa-arrow-left text-xs"></i>
+        </a>
+        <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-money-bill-transfer text-amber-400"></i> Withdrawal Records
+            </h2>
+            <p class="text-[11px] text-gray-400">Track all your payout requests and status</p>
+        </div>
+    </div>
+
+    <!-- Withdrawal Items List -->
+    {% if withdrawals %}
+        <div class="space-y-3">
+            {% for item in withdrawals %}
+            <div class="glass p-4 rounded-xl border border-slate-700/80 flex justify-between items-center text-xs">
+                <div>
+                    <p class="font-bold text-white text-sm">₦{{ "{:,.2f}".format(item.amount) }}</p>
+                    <p class="text-[10px] text-gray-400 font-mono mt-0.5">{{ item.reference if item.reference else 'W-REQ' }}</p>
+                    <p class="text-[10px] text-gray-500 mt-1">{{ item.created_at.strftime('%b %d, %Y - %H:%M') if item.created_at else 'Recent' }}</p>
+                </div>
+
+                <div>
+                    {% if item.status == 'pending' %}
+                        <span class="bg-amber-500/20 text-amber-400 border border-amber-500/30 text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
+                            <i class="fa-solid fa-clock text-[8px]"></i> Pending
+                        </span>
+                    {% elif item.status == 'success' %}
+                        <span class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
+                            <i class="fa-solid fa-circle-check text-[8px]"></i> Approved
+                        </span>
+                    {% else %}
+                        <span class="bg-red-500/20 text-red-400 border border-red-500/30 text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
+                            <i class="fa-solid fa-circle-xmark text-[8px]"></i> Rejected
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="glass p-8 rounded-2xl text-center space-y-2 border border-slate-800">
+            <i class="fa-solid fa-inbox text-3xl text-gray-600"></i>
+            <p class="text-xs text-gray-400">No withdrawal requests recorded yet.</p>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

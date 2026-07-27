@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-md mx-auto space-y-6">
+
+    <!-- Top Navigation Header -->
+    <div class="flex items-center gap-3 glass p-4 rounded-xl border border-blue-500/30">
+        <a href="{{ url_for('dashboard') }}" class="text-gray-400 hover:text-white text-lg">
+            <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <h2 class="text-lg font-bold text-white">Withdraw Funds</h2>
+    </div>
+
+    <!-- Balance Overview Card -->
+    <div class="glass p-5 rounded-2xl border border-slate-700 space-y-1">
+        <span class="text-xs text-gray-400">Available Balance</span>
+        <h3 class="text-2xl font-bold text-emerald-400">₦{{ "{:,.2f}".format(current_user.wallet_balance) }}</h3>
+    </div>
+
+    <!-- 15% Fee Notice Banner -->
+    <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 flex items-start gap-3">
+        <i class="fa-solid fa-circle-info text-amber-400 text-sm mt-0.5"></i>
+        <p class="text-xs text-amber-200">
+            A **15% withdrawal fee** applies to all cashout requests. Your net payout will be calculated automatically upon submission.
+        </p>
+    </div>
+
+    <!-- Withdrawal Form -->
+    <div class="glass p-6 rounded-2xl border border-slate-700">
+        <form action="{{ url_for('withdraw') }}" method="POST" class="space-y-4">
+            <div>
+                <label class="block text-xs text-gray-400 font-semibold mb-1">Amount (₦)</label>
+                <input type="number" name="amount" min="600" step="50" placeholder="e.g. 2000" required
+                       class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500">
+                <p class="text-[10px] text-gray-400 mt-1">Minimum withdrawal is ₦600</p>
+            </div>
+
+            <!-- Bank Selection Dropdown -->
+            <div>
+                <label class="block text-xs text-gray-400 font-semibold mb-1">Select Bank</label>
+                <select id="bank_code" name="bank_code" required onchange="verifyAccount()"
+                        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500">
+                    <option value="">-- Choose Your Bank --</option>
+                    <option value="044">Access Bank</option>
+                    <option value="063">Access Bank (Diamond)</option>
+                    <option value="050">Ecobank Nigeria</option>
+                    <option value="070">Fidelity Bank</option>
+                    <option value="011">First Bank of Nigeria</option>
+                    <option value="214">First City Monument Bank (FCMB)</option>
+                    <option value="058">Guaranty Trust Bank (GTBank)</option>
+                    <option value="50211">Kuda Bank</option>
+                    <option value="999992">OPay</option>
+                    <option value="999991">PalmPay</option>
+                    <option value="221">Stanbic IBTC Bank</option>
+                    <option value="068">Standard Chartered Bank</option>
+                    <option value="232">Sterling Bank</option>
+                    <option value="033">United Bank for Africa (UBA)</option>
+                    <option value="035">Wema Bank</option>
+                    <option value="057">Zenith Bank</option>
+                </select>
+            </div>
+
+            <!-- Account Number Input -->
+            <div>
+                <label class="block text-xs text-gray-400 font-semibold mb-1">Account Number</label>
+                <input type="text" id="account_number" name="account_number" maxlength="10" placeholder="10-digit account number" required oninput="verifyAccount()"
+                       class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500">
+            </div>
+
+            <!-- Verification Status Indicator -->
+            <div id="verification_status" class="text-xs font-semibold hidden"></div>
+
+            <!-- Auto-filled Account Holder Name -->
+            <div>
+                <label class="block text-xs text-gray-400 font-semibold mb-1">Verified Account Name</label>
+                <input type="text" id="account_name" name="account_name" placeholder="Name will appear automatically..." readonly required
+                       class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-sm text-emerald-400 font-bold focus:outline-none cursor-not-allowed">
+            </div>
+
+            <button type="submit" id="submit_btn" disabled class="w-full bg-emerald-600 opacity-50 cursor-not-allowed text-white font-bold py-3 rounded-xl text-sm transition">
+                Request Withdrawal
+            </button>
+        </form>
+    </div>
+
+</div>
+
+<!-- Paystack Bank Account Verification Script -->
+<script>
+let isVerifying = false;
+
+async function verifyAccount() {
+    const bankCode = document.getElementById('bank_code').value;
+    const accountNumber = document.getElementById('account_number').value;
+    const nameInput = document.getElementById('account_name');
+    const statusDiv = document.getElementById('verification_status');
+    const submitBtn = document.getElementById('submit_btn');
+
+    // Reset when fields are modified/incomplete
+    if (accountNumber.length !== 10 || !bankCode) {
+        nameInput.value = '';
+        statusDiv.classList.add('hidden');
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        return;
+    }
+
+    // Show loading state
+    statusDiv.className = "text-xs font-semibold text-blue-400";
+    statusDiv.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Verifying account with Paystack...';
+    statusDiv.classList.remove('hidden');
+
+    try {
+        const response = await fetch(`/verify-bank?account_number=${accountNumber}&bank_code=${bankCode}`);
+        const data = await response.json();
+
+        if (data.status && data.account_name) {
+            nameInput.value = data.account_name;
+            statusDiv.className = "text-xs font-semibold text-emerald-400";
+            statusDiv.innerHTML = `✅ Verified: <b>${data.account_name}</b>`;
+            
+            // Enable submit button
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            submitBtn.classList.add('hover:bg-emerald-500');
+        } else {
+            nameInput.value = '';
+            statusDiv.className = "text-xs font-semibold text-red-400";
+            statusDiv.innerHTML = '❌ Invalid Account Number or Bank. Please check and try again.';
+            
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+    } catch (err) {
+        statusDiv.className = "text-xs font-semibold text-red-400";
+        statusDiv.innerHTML = '⚠️ Could not verify account. Please check your connection.';
+    }
+}
+</script>
+{% endblock %}

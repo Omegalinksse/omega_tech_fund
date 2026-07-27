@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-xl mx-auto space-y-5">
+
+    <!-- USER DETAILS CARD -->
+    <div class="glass p-5 rounded-2xl border border-slate-700 space-y-3 text-center">
+        <div class="w-16 h-16 bg-blue-600 text-white rounded-full flex items-center justify-center mx-auto text-2xl font-bold shadow-lg">
+            {{ user.full_name[0] if user.full_name else 'U' }}
+        </div>
+        <div>
+            <h2 class="text-lg font-bold text-white">{{ user.full_name }}</h2>
+            <p class="text-xs text-gray-400">{{ user.email }} | {{ user.phone }}</p>
+        </div>
+        <div class="pt-3 border-t border-slate-800 flex justify-around text-xs">
+            <div>
+                <span class="text-gray-400 block text-[11px]">Wallet Balance</span>
+                <span class="text-emerald-400 font-bold text-sm">₦{{ "{:,.2f}".format(user.wallet_balance) }}</span>
+            </div>
+            <div>
+                <span class="text-gray-400 block text-[11px]">Account Status</span>
+                <span class="text-blue-400 font-bold text-sm">{{ 'Active Plan' if user.has_purchased_plan else 'Free Plan' }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- PROFILE NAVIGATION MENU BUTTONS -->
+    <div class="space-y-3">
+
+        <!-- Withdrawal History Button -->
+        <a href="/withdrawals" class="w-full glass hover:bg-slate-800/80 p-4 rounded-xl flex items-center justify-between transition border border-slate-700/80 block">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+                    <i class="fa-solid fa-money-bill-transfer"></i>
+                </div>
+                <div class="text-left">
+                    <p class="text-sm font-bold text-white">Withdrawal History</p>
+                    <p class="text-[10px] text-gray-400">View payout requests and approval status</p>
+                </div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-xs text-gray-400"></i>
+        </a>
+
+        <!-- Transaction History Button -->
+        <a href="/transactions" class="w-full glass hover:bg-slate-800/80 p-4 rounded-xl flex items-center justify-between transition border border-slate-700/80 block">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
+                    <i class="fa-solid fa-list-check"></i>
+                </div>
+                <div class="text-left">
+                    <p class="text-sm font-bold text-white">Transaction History</p>
+                    <p class="text-[10px] text-gray-400">Check all deposits, yields, and earnings</p>
+                </div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-xs text-gray-400"></i>
+        </a>
+
+        <!-- Referral Link Button -->
+        <a href="/share" class="w-full glass hover:bg-slate-800/80 p-4 rounded-xl flex items-center justify-between transition border border-slate-700/80 block">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <div class="text-left">
+                    <p class="text-sm font-bold text-white">Referral Program</p>
+                    <p class="text-[10px] text-gray-400">Share your link and view invite statistics</p>
+                </div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-xs text-gray-400"></i>
+        </a>
+
+    </div>
+
+</div>
+{% endblock %}

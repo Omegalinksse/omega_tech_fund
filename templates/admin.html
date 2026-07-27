@@ -1,0 +1,369 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="space-y-6 max-w-7xl mx-auto px-2 sm:px-4 py-4 font-sans text-slate-200">
+
+    <!-- Sticky Top Control Bar with Quick Navigation -->
+    <div class="sticky top-2 z-30 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-900/95 backdrop-blur-md p-4 sm:p-5 rounded-2xl border border-slate-800 shadow-2xl">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/20 shrink-0">
+                <i class="fa-solid fa-shield-halved text-lg"></i>
+            </div>
+            <div>
+                <h1 class="text-lg font-black text-white tracking-tight leading-none">Admin Command Center</h1>
+                <p class="text-[11px] text-slate-400 mt-1">Omega Tech Fund Control Hub</p>
+            </div>
+        </div>
+
+        <!-- Quick Section Jumps -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none text-[11px] font-semibold">
+            <a href="#pending-withdrawals" class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500 hover:text-white px-3 py-1.5 rounded-xl transition whitespace-nowrap flex items-center gap-1.5">
+                <i class="fa-solid fa-money-bill-transfer"></i> Payouts
+                {% if pending_withdrawals %}
+                    <span class="bg-amber-500 text-slate-950 px-1.5 py-0.2 rounded-full font-bold text-[9px]">{{ pending_withdrawals|length }}</span>
+                {% endif %}
+            </a>
+            <a href="#user-management" class="bg-blue-500/10 border border-blue-500/30 text-blue-400 hover:bg-blue-500 hover:text-white px-3 py-1.5 rounded-xl transition whitespace-nowrap flex items-center gap-1.5">
+                <i class="fa-solid fa-users"></i> Users
+            </a>
+            <a href="#security-tickets" class="bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 hover:bg-indigo-500 hover:text-white px-3 py-1.5 rounded-xl transition whitespace-nowrap flex items-center gap-1.5">
+                <i class="fa-solid fa-key"></i> Resets
+            </a>
+            <a href="#master-log" class="bg-amber-500/10 border border-amber-500/30 text-amber-400 hover:bg-amber-500 hover:text-white px-3 py-1.5 rounded-xl transition whitespace-nowrap flex items-center gap-1.5">
+                <i class="fa-solid fa-receipt"></i> Activity Log
+            </a>
+        </div>
+    </div>
+
+    <!-- Analytics Cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <!-- Users -->
+        <div class="bg-slate-900/80 backdrop-blur-md p-4 rounded-2xl border border-slate-800 shadow-xl">
+            <div class="flex justify-between items-start">
+                <div>
+                    <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Total Users</span>
+                    <h3 class="text-xl sm:text-2xl font-black text-white mt-0.5">{{ total_users }}</h3>
+                </div>
+                <div class="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center border border-blue-500/20 shrink-0">
+                    <i class="fa-solid fa-users text-sm"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Deposits -->
+        <div class="bg-slate-900/80 backdrop-blur-md p-4 rounded-2xl border border-slate-800 shadow-xl">
+            <div class="flex justify-between items-start">
+                <div>
+                    <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Deposits</span>
+                    <h3 class="text-xl sm:text-2xl font-black text-emerald-400 mt-0.5">₦{{ "%.2f"|format(total_deposits) }}</h3>
+                </div>
+                <div class="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20 shrink-0">
+                    <i class="fa-solid fa-wallet text-sm"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payouts -->
+        <div class="bg-slate-900/80 backdrop-blur-md p-4 rounded-2xl border border-slate-800 shadow-xl">
+            <div class="flex justify-between items-start">
+                <div>
+                    <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Payouts</span>
+                    <h3 class="text-xl sm:text-2xl font-black text-amber-400 mt-0.5">₦{{ "%.2f"|format(total_payouts) }}</h3>
+                </div>
+                <div class="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center border border-amber-500/20 shrink-0">
+                    <i class="fa-solid fa-hand-holding-dollar text-sm"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Queue -->
+        <div class="bg-slate-900/80 backdrop-blur-md p-4 rounded-2xl border border-slate-800 shadow-xl">
+            <div class="flex justify-between items-start">
+                <div>
+                    <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Pending</span>
+                    <h3 class="text-xl sm:text-2xl font-black text-indigo-400 mt-0.5">{{ pending_withdrawals|length + reset_tickets|length }}</h3>
+                </div>
+                <div class="w-8 h-8 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center border border-indigo-500/20 shrink-0">
+                    <i class="fa-solid fa-bell text-sm"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 1: PENDING WITHDRAWALS -->
+    <section id="pending-withdrawals" class="bg-slate-900/80 backdrop-blur-xl rounded-2xl border border-slate-800 shadow-2xl overflow-hidden scroll-mt-24">
+        <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20">
+                    <i class="fa-solid fa-money-bill-transfer text-xs"></i>
+                </div>
+                <div>
+                    <h2 class="text-base font-bold text-white">Pending Payout Approvals</h2>
+                    <p class="text-[11px] text-slate-400">Confirm bank account transfers and process requests.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-4 space-y-4">
+            {% for tx in pending_withdrawals %}
+            <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 hover:border-slate-700 transition">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+                    <!-- User details -->
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-full bg-slate-800 text-slate-200 flex items-center justify-center font-bold text-xs shrink-0">
+                            {{ tx.user.full_name[0] if tx.user else 'U' }}
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-bold text-white leading-tight">{{ tx.user.full_name }}</h4>
+                            <p class="text-[11px] text-slate-400">{{ tx.user.email }}</p>
+                        </div>
+                    </div>
+                    <div class="text-left sm:text-right">
+                        <span class="text-[10px] text-slate-400 block uppercase font-medium">Payout Amount</span>
+                        <span class="text-lg font-black text-emerald-400">₦{{ "%.2f"|format(tx.amount) }}</span>
+                    </div>
+                </div>
+
+                <!-- Bank Details Block (Responsive & Readable) -->
+                <div class="mt-3 bg-slate-900 border border-slate-800 rounded-xl p-3">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-[10px] font-bold text-amber-400 uppercase tracking-wide">
+                            {% if tx.user.bank_name %}
+                                {{ tx.user.bank_name }}
+                            {% elif banks_map and tx.user.bank_code in banks_map %}
+                                {{ banks_map[tx.user.bank_code] }}
+                            {% elif tx.user.bank_code == '999992' %}
+                                OPay Digital Services
+                            {% elif tx.user.bank_code == '999991' %}
+                                PalmPay
+                            {% elif tx.user.bank_code == '058' %}
+                                Guaranty Trust Bank (GTB)
+                            {% else %}
+                                Bank Code: {{ tx.user.bank_code or 'N/A' }}
+                            {% endif %}
+                        </span>
+                        <span class="text-[10px] font-mono text-slate-500">Ref: {{ tx.reference }}</span>
+                    </div>
+                    <div class="text-base sm:text-lg font-mono font-black text-white tracking-wider my-0.5 select-all">
+                        {{ tx.user.account_number or 'N/A' }}
+                    </div>
+                    <div class="text-[11px] font-semibold text-emerald-400 flex items-center gap-1">
+                        <i class="fa-solid fa-circle-check text-[10px]"></i> {{ tx.user.account_name or 'Unverified Name' }}
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="mt-3 flex items-center justify-end gap-2">
+                    <form action="{{ url_for('admin_approve_withdrawal', tx_id=tx.id) }}" method="POST" class="w-1/2 sm:w-auto">
+                        <button type="submit" onclick="return confirm('Confirm payout completed for {{ tx.user.account_name }}?');" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-check"></i> Approve
+                        </button>
+                    </form>
+                    <form action="{{ url_for('admin_reject_withdrawal', tx_id=tx.id) }}" method="POST" class="w-1/2 sm:w-auto">
+                        <button type="submit" onclick="return confirm('Reject and refund ₦{{ tx.amount }}?');" class="w-full bg-rose-500/10 border border-rose-500/20 text-rose-400 hover:bg-rose-500 hover:text-white font-bold px-3 py-2 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-xmark"></i> Reject
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <div class="py-8 text-center text-slate-500">
+                <i class="fa-solid fa-circle-check text-3xl mb-2 text-slate-700"></i>
+                <p class="text-xs font-medium">No pending withdrawal requests.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- SECTION 2: MASTER PLATFORM ACTIVITY LOG (ONE UNIFIED TABLE) -->
+    <section id="master-log" class="bg-slate-900/80 backdrop-blur-xl rounded-2xl border border-slate-800 shadow-2xl overflow-hidden scroll-mt-24">
+        <div class="p-4 sm:p-5 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center border border-amber-500/20">
+                    <i class="fa-solid fa-receipt text-xs"></i>
+                </div>
+                <div>
+                    <h2 class="text-base font-bold text-white">Master Activity Status Bar</h2>
+                    <p class="text-[11px] text-slate-400">All user actions: Withdrawals, Commissions, Deposits & Transfers in one view.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                    <tr class="bg-slate-800/60 text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-800">
+                        <th class="p-3">Timestamp</th>
+                        <th class="p-3">User</th>
+                        <th class="p-3">Type / Category</th>
+                        <th class="p-3">Amount</th>
+                        <th class="p-3">Reference</th>
+                        <th class="p-3 text-right">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/60 text-slate-300">
+                    {% for tx in all_transactions or recent_transactions %}
+                    <tr class="hover:bg-slate-800/30 transition">
+                        <td class="p-3 font-mono text-[10px] text-slate-400">{{ tx.created_at.strftime('%m-%d %H:%M') if tx.created_at else 'Recent' }}</td>
+                        <td class="p-3">
+                            <div class="font-bold text-white">{{ tx.user.full_name if tx.user else 'User #' ~ tx.user_id }}</div>
+                            <div class="text-[10px] text-slate-500">{{ tx.user.email if tx.user else '' }}</div>
+                        </td>
+                        <td class="p-3">
+                            {% if 'commission' in tx.tx_type|lower or 'referral' in tx.tx_type|lower %}
+                                <span class="bg-purple-500/10 border border-purple-500/30 text-purple-400 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase">COMMISSION</span>
+                            {% elif 'withdrawal' in tx.tx_type|lower or 'payout' in tx.tx_type|lower %}
+                                <span class="bg-amber-500/10 border border-amber-500/30 text-amber-400 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase">WITHDRAWAL</span>
+                            {% elif 'deposit' in tx.tx_type|lower or 'credit' in tx.tx_type|lower %}
+                                <span class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase">DEPOSIT</span>
+                            {% else %}
+                                <span class="bg-blue-500/10 border border-blue-500/30 text-blue-400 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase">{{ tx.tx_type }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="p-3 font-bold text-white">₦{{ "%.2f"|format(tx.amount) }}</td>
+                        <td class="p-3 font-mono text-[10px] text-slate-400">{{ tx.reference }}</td>
+                        <td class="p-3 text-right">
+                            {% if tx.status == 'success' or tx.status == 'approved' %}
+                                <span class="text-emerald-400 font-bold text-[10px] flex items-center justify-end gap-1"><i class="fa-solid fa-circle-check"></i> Paid</span>
+                            {% elif tx.status == 'pending' %}
+                                <span class="text-amber-400 font-bold text-[10px] flex items-center justify-end gap-1"><i class="fa-solid fa-clock"></i> Pending</span>
+                            {% else %}
+                                <span class="text-rose-400 font-bold text-[10px] flex items-center justify-end gap-1"><i class="fa-solid fa-circle-xmark"></i> Failed</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="p-6 text-center text-slate-500">No activity logs recorded yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- SECTION 3: REGISTERED USERS MANAGEMENT -->
+    <section id="user-management" class="bg-slate-900/80 backdrop-blur-xl rounded-2xl border border-slate-800 shadow-2xl overflow-hidden scroll-mt-24">
+        <div class="p-4 sm:p-5 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center border border-blue-500/20">
+                    <i class="fa-solid fa-users text-xs"></i>
+                </div>
+                <div>
+                    <h2 class="text-base font-bold text-white">Registered Users & Operations</h2>
+                    <p class="text-[11px] text-slate-400">Search users, modify balances, and manage access.</p>
+                </div>
+            </div>
+
+            <div class="relative w-full sm:w-64">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                <input type="text" id="userSearchInput" onkeyup="filterUsers()" placeholder="Search name/email..." class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition">
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table id="usersTable" class="w-full text-left border-collapse text-xs">
+                <thead>
+                    <tr class="bg-slate-800/60 text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-800">
+                        <th class="p-3">User Details</th>
+                        <th class="p-3">Contact</th>
+                        <th class="p-3">Balance</th>
+                        <th class="p-3">Quick Actions</th>
+                        <th class="p-3 text-right">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/60 text-slate-300">
+                    {% for u in users %}
+                    <tr class="hover:bg-slate-800/20 transition align-top">
+                        <td class="p-3">
+                            <div class="font-bold text-white flex items-center gap-1.5">
+                                {{ u.full_name }}
+                                {% if u.is_admin %}
+                                    <span class="bg-amber-500/20 text-amber-400 text-[8px] font-bold px-1.5 py-0.2 rounded uppercase">Admin</span>
+                                {% endif %}
+                            </div>
+                            <div class="text-[10px] font-mono text-slate-500">#{{ u.id }}</div>
+                        </td>
+                        <td class="p-3">
+                            <div class="text-white">{{ u.email }}</div>
+                            <div class="text-[10px] text-slate-400 font-mono">{{ u.phone }}</div>
+                        </td>
+                        <td class="p-3">
+                            <div class="text-xs font-black text-blue-400">₦{{ "%.2f"|format(u.wallet_balance) }}</div>
+                            <form action="{{ url_for('admin_update_wallet', user_id=u.id) }}" method="POST" class="flex items-center gap-1 mt-1">
+                                <input type="number" step="0.01" name="wallet_balance" value="{{ u.wallet_balance }}" class="bg-slate-950 border border-slate-800 rounded px-1.5 py-0.5 text-white text-[10px] w-20 focus:outline-none">
+                                <button type="submit" class="bg-slate-800 border border-slate-700 text-slate-300 px-1.5 py-0.5 rounded text-[9px] font-semibold">Set</button>
+                            </form>
+                        </td>
+                        <td class="p-3 space-y-1">
+                            <form action="{{ url_for('admin_manual_deposit', user_id=u.id) }}" method="POST" class="flex items-center gap-1">
+                                <input type="number" step="0.01" name="amount" placeholder="₦ Amount" class="bg-slate-950 border border-slate-800 rounded px-1.5 py-0.5 text-white text-[10px] w-20 focus:outline-none">
+                                <button type="submit" class="bg-emerald-600/20 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-600 hover:text-white px-1.5 py-0.5 rounded text-[9px] font-bold transition">+ Credit</button>
+                            </form>
+                            <form action="{{ url_for('admin_activate_plan', user_id=u.id) }}" method="POST" class="flex items-center gap-1">
+                                <select name="plan_id" class="bg-slate-950 border border-slate-800 text-slate-300 rounded px-1 py-0.5 text-[10px] w-20 focus:outline-none">
+                                    {% for p in plans %}
+                                        <option value="{{ p.id }}">{{ p.name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="bg-blue-600/20 border border-blue-500/30 text-blue-400 hover:bg-blue-600 hover:text-white px-1.5 py-0.5 rounded text-[9px] font-bold transition">+ Plan</button>
+                            </form>
+                        </td>
+                        <td class="p-3 text-right">
+                            {% if not u.is_admin %}
+                            <form action="{{ url_for('admin_toggle_block_user', user_id=u.id) }}" method="POST">
+                                {% if u.is_blocked %}
+                                    <button type="submit" class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 px-2.5 py-1 rounded-lg font-bold text-[10px]">Unblock</button>
+                                {% else %}
+                                    <button type="submit" class="bg-rose-500/10 border border-rose-500/30 text-rose-400 px-2.5 py-1 rounded-lg font-bold text-[10px]">Block</button>
+                                {% endif %}
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- SECTION 4: SECURITY RESET TICKETS -->
+    <section id="security-tickets" class="bg-slate-900/80 backdrop-blur-xl rounded-2xl border border-slate-800 shadow-2xl p-4 sm:p-5 scroll-mt-24">
+        <div class="flex items-center gap-2.5 mb-4">
+            <div class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center border border-indigo-500/20">
+                <i class="fa-solid fa-key text-xs"></i>
+            </div>
+            <div>
+                <h2 class="text-base font-bold text-white">Password Reset Requests</h2>
+                <p class="text-[11px] text-slate-400">Approve account recovery tickets.</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {% for ticket in reset_tickets %}
+            <div class="flex items-center justify-between p-3 bg-slate-950 border border-slate-800 rounded-xl">
+                <div>
+                    <div class="text-xs font-bold text-white">{{ ticket.user.full_name if ticket.user else 'User' }}</div>
+                    <div class="text-[10px] text-slate-400">{{ ticket.user.email if ticket.user else '' }}</div>
+                </div>
+                <form action="{{ url_for('admin_approve_password', ticket_id=ticket.id) }}" method="POST">
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-3 py-1.5 rounded-lg text-[10px] transition">Approve</button>
+                </form>
+            </div>
+            {% else %}
+            <div class="col-span-full py-4 text-center text-slate-500 text-xs">No pending password reset tickets.</div>
+            {% endfor %}
+        </div>
+    </section>
+
+</div>
+
+<script>
+    function filterUsers() {
+        const input = document.getElementById('userSearchInput').value.toLowerCase();
+        const rows = document.querySelectorAll('#usersTable tbody tr');
+        
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+            row.style.display = text.includes(input) ? '' : 'none';
+        });
+    }
+</script>
+{% endblock %}

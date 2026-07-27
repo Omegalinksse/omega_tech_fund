@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-xl mx-auto space-y-5">
+
+    <!-- Header Navigation -->
+    <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
+        <a href="/profile" class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-gray-300 hover:text-white hover:bg-slate-700 transition">
+            <i class="fa-solid fa-arrow-left text-xs"></i>
+        </a>
+        <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-list-check text-blue-400"></i> Transaction History
+            </h2>
+            <p class="text-[11px] text-gray-400">All deposits, yields, bonuses, and withdrawals</p>
+        </div>
+    </div>
+
+    <!-- Transaction List -->
+    {% if transactions %}
+        <div class="space-y-3">
+            {% for tx in transactions %}
+            <div class="glass p-4 rounded-xl border border-slate-700/80 flex justify-between items-center text-xs">
+                <div class="space-y-1">
+                    <p class="font-bold text-white text-sm capitalize">{{ tx.tx_type }}</p>
+                    <p class="text-[10px] text-gray-400 font-mono">{{ tx.reference }}</p>
+                    <p class="text-[10px] text-gray-500">{{ tx.created_at.strftime('%b %d, %Y - %H:%M') if tx.created_at else 'Recent' }}</p>
+                </div>
+                <div class="text-right space-y-1">
+                    <p class="font-bold text-sm {% if tx.tx_type in ['deposit', 'yield', 'referral'] %}text-emerald-400{% else %}text-red-400{% endif %}">
+                        {% if tx.tx_type in ['deposit', 'yield', 'referral'] %}+{% else %}-{% endif %}₦{{ "{:,.2f}".format(tx.amount) }}
+                    </p>
+                    <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md {% if tx.status == 'success' %}bg-emerald-500/10 text-emerald-400 border border-emerald-500/20{% elif tx.status == 'pending' %}bg-amber-500/10 text-amber-400 border border-amber-500/20{% else %}bg-red-500/10 text-red-400 border border-red-500/20{% endif %}">
+                        {{ tx.status }}
+                    </span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="glass p-8 rounded-2xl text-center space-y-2 border border-slate-800">
+            <i class="fa-solid fa-receipt text-3xl text-gray-600"></i>
+            <p class="text-xs text-gray-400">No transactions recorded yet.</p>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

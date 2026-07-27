@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="space-y-6">
+
+    <!-- 1. GRAPHICAL PLAN POSTER FLYER -->
+    <div class="bg-amber-50/95 text-slate-900 rounded-2xl p-4 md:p-6 shadow-2xl border-2 border-amber-300">
+        <!-- Logo & Branding Header -->
+        <div class="text-center mb-4">
+            <h2 class="text-2xl font-black text-slate-900 tracking-wide flex items-center justify-center gap-2">
+                <i class="fa-solid fa-cube text-blue-600"></i> OMEGA TECH
+            </h2>
+            <p class="text-xs font-bold text-slate-600 uppercase tracking-widest mt-0.5">Investment Yield Matrix</p>
+        </div>
+
+        <!-- Investment Plan Table -->
+        <div class="overflow-x-auto rounded-xl border border-slate-300 shadow-sm bg-white mb-4">
+            <table class="w-full text-xs text-center border-collapse">
+                <thead class="bg-slate-900 text-white font-bold uppercase text-[11px]">
+                    <tr>
+                        <th class="p-2 border-r border-slate-700">Plan</th>
+                        <th class="p-2 border-r border-slate-700">Amount</th>
+                        <th class="p-2 border-r border-slate-700">Daily Income</th>
+                        <th class="p-2 border-r border-slate-700">Total Income</th>
+                        <th class="p-2">Duration</th>
+                    </tr>
+                </thead>
+                <tbody class="font-bold text-slate-800 divide-y divide-slate-200">
+                    <tr class="hover:bg-amber-100/50"><td class="p-2 border-r">Omega 1</td><td class="p-2 border-r">3,000</td><td class="p-2 border-r text-emerald-700">960</td><td class="p-2 border-r">30,720</td><td class="p-2">32 days</td></tr>
+                    <tr class="hover:bg-amber-100/50"><td class="p-2 border-r">Omega 2</td><td class="p-2 border-r">5,000</td><td class="p-2 border-r text-emerald-700">1,600</td><td class="p-2 border-r">51,200</td><td class="p-2">32 days</td></tr>
+                    <tr class="hover:bg-amber-100/50"><td class="p-2 border-r">Omega 3</td><td class="p-2 border-r">10,000</td><td class="p-2 border-r text-emerald-700">3,200</td><td class="p-2 border-r">102,500</td><td class="p-2">32 days</td></tr>
+                    <tr class="hover:bg-amber-100/50"><td class="p-2 border-r">Omega 4</td><td class="p-2 border-r">20,000</td><td class="p-2 border-r text-emerald-700">6,400</td><td class="p-2 border-r">204,800</td><td class="p-2">32 days</td></tr>
+                    <tr class="hover:bg-amber-100/50"><td class="p-2 border-r">Omega 5</td><td class="p-2 border-r">40,000</td><td class="p-2 border-r text-emerald-700">12,800</td><td class="p-2 border-r">409,600</td><td class="p-2">32 days</td></tr>
+                    <tr class="hover:bg-amber-100/50"><td class="p-2 border-r">Omega 6</td><td class="p-2 border-r">50,000</td><td class="p-2 border-r text-emerald-700">16,000</td><td class="p-2 border-r">512,000</td><td class="p-2">32 days</td></tr>
+                    <tr class="hover:bg-amber-100/50"><td class="p-2 border-r">Omega 7</td><td class="p-2 border-r">80,000</td><td class="p-2 border-r text-emerald-700">25,600</td><td class="p-2 border-r">819,200</td><td class="p-2">32 days</td></tr>
+                    <tr class="hover:bg-amber-100/50"><td class="p-2 border-r">Omega 8</td><td class="p-2 border-r">150,000</td><td class="p-2 border-r text-emerald-700">48,000</td><td class="p-2 border-r">1,536,000</td><td class="p-2">32 days</td></tr>
+                    <tr class="hover:bg-amber-100/50"><td class="p-2 border-r">Omega 9</td><td class="p-2 border-r">300,000</td><td class="p-2 border-r text-emerald-700">96,000</td><td class="p-2 border-r">3,072,000</td><td class="p-2">32 days</td></tr>
+                    <tr class="hover:bg-amber-100/50"><td class="p-2 border-r">Omega 10</td><td class="p-2 border-r">500,000</td><td class="p-2 border-r text-emerald-700">160,000</td><td class="p-2 border-r">5,120,000</td><td class="p-2">32 days</td></tr>
+                    <tr class="hover:bg-amber-100/50"><td class="p-2 border-r">Omega 11</td><td class="p-2 border-r">1,000,000</td><td class="p-2 border-r text-emerald-700">320,000</td><td class="p-2 border-r">10,240,000</td><td class="p-2">32 days</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Poster Highlights Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-bold text-slate-800">
+            <div class="bg-white/80 p-2.5 rounded-lg border border-slate-300 space-y-1">
+                <p>🎁 Daily Check-In Bonus: ₦200</p>
+                <p>💸 Minimum Withdrawal: ₦600</p>
+                <p>💳 Minimum Deposit: ₦3,000</p>
+            </div>
+            <div class="bg-white/80 p-2.5 rounded-lg border border-slate-300 space-y-1">
+                <p class="text-blue-700 font-extrabold">REFERRAL COMMISSION</p>
+                <p>Commission Level 1: <span class="text-emerald-700">25%</span></p>
+                <p>Commission Level 2: <span class="text-emerald-700">5%</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. BALANCE HEADER CARD -->
+    <div class="glass p-6 rounded-2xl border-blue-500/30 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div>
+            <p class="text-xs text-gray-400 uppercase tracking-wider">Available Wallet Balance</p>
+            <h1 class="text-3xl font-extrabold text-blue-400 mt-1">₦{{ "%.2f"|format(current_user.wallet_balance) }}</h1>
+            {% if not current_user.has_purchased_plan %}
+                <p class="text-xs text-amber-400 mt-2">⚠️ Withdrawals locked until you purchase an investment plan.</p>
+            {% else %}
+                <p class="text-xs text-emerald-400 mt-2">✅ Withdrawal Eligible</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 3. DASHBOARD ACTION BUTTONS -->
+    <div class="grid grid-cols-2 gap-3">
+        <a href="{{ url_for('deposit_page') }}" class="glass hover:bg-slate-800 p-4 rounded-xl flex flex-col items-center justify-center text-center transition">
+            <i class="fa-solid fa-wallet text-blue-400 text-xl mb-1.5"></i>
+            <span class="text-xs font-bold text-gray-200">Deposit</span>
+        </a>
+        <a href="{{ url_for('withdraw') }}" class="glass hover:bg-slate-800 p-4 rounded-xl flex flex-col items-center justify-center text-center transition">
+            <i class="fa-solid fa-money-bill-transfer text-emerald-400 text-xl mb-1.5"></i>
+            <span class="text-xs font-bold text-gray-200">Withdraw</span>
+        </a>
+
+        <!-- Interactive ₦200 Daily Claim Form Button -->
+        <form action="{{ url_for('claim_daily_bonus') }}" method="POST" class="w-full">
+            <button type="submit" class="w-full h-full glass hover:bg-slate-800 p-4 rounded-xl flex flex-col items-center justify-center text-center transition cursor-pointer active:scale-95 border border-amber-500/30 hover:border-amber-400">
+                <i class="fa-solid fa-gift text-amber-400 text-xl mb-1.5"></i>
+                <span class="text-xs font-bold text-gray-200">Sign In Bonus: ₦200</span>
+            </button>
+        </form>
+
+        <a href="{{ url_for('share') }}" class="glass hover:bg-slate-800 p-4 rounded-xl flex flex-col items-center justify-center text-center transition">
+            <i class="fa-solid fa-users text-purple-400 text-xl mb-1.5"></i>
+            <span class="text-xs font-bold text-gray-200">My Team</span>
+        </a>
+    </div>
+
+    <!-- 4. INVESTMENT PLANS GRID -->
+    <h3 class="text-xl font-bold text-white mt-8" id="plans">Our Investment Plans</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {% for plan in plans %}
+        <div class="glass p-5 rounded-2xl border border-slate-700/60 flex flex-col justify-between hover:border-blue-500/50 transition">
+            <div class="flex justify-between items-start mb-3">
+                <div>
+                    <h4 class="text-lg font-bold text-white">{{ plan.name }}</h4>
+                    <span class="text-[10px] bg-blue-500/20 text-blue-400 font-bold px-2 py-0.5 rounded">32 Days Cycle</span>
+                </div>
+                <span class="bg-blue-600 text-white font-extrabold text-sm px-3 py-1 rounded-lg">
+                    ₦{{ "{:,.0f}".format(plan.price) }}
+                </span>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-2 my-2 text-xs bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+                <div>
+                    <span class="text-gray-400 block text-[10px]">Daily Yield</span>
+                    <span class="text-emerald-400 font-bold">₦{{ "{:,.2f}".format(plan.daily_income) }}</span>
+                </div>
+                <div>
+                    <span class="text-gray-400 block text-[10px]">Total Income</span>
+                    <span class="text-blue-400 font-bold">₦{{ "{:,.2f}".format(plan.daily_income * plan.duration_days) }}</span>
+                </div>
+            </div>
+
+            <form action="{{ url_for('purchase_plan', plan_id=plan.id) }}" method="POST" class="mt-2">
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 rounded-xl transition text-xs uppercase tracking-wider">
+                    Invest Now
+                </button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

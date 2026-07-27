@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-md mx-auto space-y-6">
+
+    <!-- Top Navigation Header -->
+    <div class="flex items-center gap-3 glass p-4 rounded-xl border border-blue-500/30">
+        <a href="{{ url_for('dashboard') }}" class="text-gray-400 hover:text-white text-lg">
+            <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <h2 class="text-lg font-bold text-white">Fund Wallet</h2>
+    </div>
+
+    <!-- Balance Overview Card -->
+    <div class="glass p-5 rounded-2xl border border-slate-700 space-y-1">
+        <span class="text-xs text-gray-400">Current Balance</span>
+        <h3 class="text-2xl font-bold text-emerald-400">₦{{ "{:,.2f}".format(current_user.wallet_balance) }}</h3>
+    </div>
+
+    <!-- Available Plans Reference Guide Banner -->
+    <div class="glass p-5 rounded-2xl border border-slate-700 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
+                <i class="fa-solid fa-layer-group"></i> Quick Select Investment Packages
+            </h3>
+            <span class="text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full font-semibold">
+                Tap to select
+            </span>
+        </div>
+        <p class="text-[11px] text-gray-400">
+            Tap on any package card below to automatically set that price in the deposit box, or enter your own custom amount.
+        </p>
+
+        <!-- Dynamic Plan Reference Cards with Click Listener -->
+        {% if plans %}
+        <div class="grid grid-cols-2 gap-2 max-h-52 overflow-y-auto pr-1">
+            {% for plan in plans %}
+            <button type="button" 
+                    onclick="selectAmount({{ plan.price }})" 
+                    class="bg-slate-900/80 hover:bg-blue-900/40 hover:border-blue-500/50 p-3 rounded-xl border border-slate-800 flex flex-col justify-between text-left transition cursor-pointer active:scale-95 group">
+                <div class="flex justify-between items-center w-full">
+                    <span class="text-xs font-bold text-white group-hover:text-blue-300">{{ plan.name }}</span>
+                    <i class="fa-solid fa-circle-plus text-[10px] text-gray-500 group-hover:text-blue-400"></i>
+                </div>
+                <div class="mt-2">
+                    <p class="text-xs font-extrabold text-blue-400">₦{{ "{:,.0f}".format(plan.price) }}</p>
+                    <p class="text-[9px] text-emerald-400">Yield: ₦{{ "{:,.0f}".format(plan.daily_income) }}/day</p>
+                </div>
+            </button>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="bg-slate-900/60 p-3 rounded-xl text-center text-xs text-gray-400">
+            Plans loading... (Minimum deposit: ₦3,000)
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Deposit Input Form -->
+    <div class="glass p-6 rounded-2xl border border-slate-700 space-y-4">
+        <form action="{{ url_for('deposit_initiate') }}" method="POST" class="space-y-4">
+            <div>
+                <label class="block text-xs text-gray-400 font-semibold mb-1">Enter Amount to Deposit (₦)</label>
+                <input type="number" 
+                       id="deposit_amount"
+                       name="amount" 
+                       min="{{ min_deposit if min_deposit else 3000 }}" 
+                       step="100" 
+                       placeholder="e.g. {{ min_deposit if min_deposit else 3000 }}" 
+                       required 
+                       class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500 transition">
+                <p class="text-[10px] text-gray-400 mt-1">
+                    Minimum deposit is <span class="text-emerald-400 font-semibold">₦{{ "{:,.2f}".format(min_deposit if min_deposit else 3000) }}</span>
+                </p>
+            </div>
+
+            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl text-sm transition shadow-lg shadow-blue-600/20">
+                Proceed to Paystack Payment
+            </button>
+        </form>
+    </div>
+
+</div>
+
+<!-- JavaScript to Auto-populate Amount Field -->
+<script>
+    function selectAmount(amount) {
+        const inputField = document.getElementById('deposit_amount');
+        if (inputField) {
+            inputField.value = amount;
+            inputField.focus();
+            
+            // Subtle visual highlight feedback when auto-filled
+            inputField.classList.add('border-emerald-500');
+            setTimeout(() => {
+                inputField.classList.remove('border-emerald-500');
+            }, 600);
+        }
+    }
+</script>
+{% endblock %}

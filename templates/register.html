@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-md mx-auto glass p-8 rounded-2xl shadow-2xl mt-6">
+    <h2 class="text-2xl font-bold text-center text-white mb-2">Create Account</h2>
+    <p class="text-xs text-center text-emerald-400 font-medium mb-6">🎁 Receive Instant ₦500 Sign-up Bonus!</p>
+    
+    <form action="{{ url_for('register') }}" method="POST" class="space-y-4">
+        <div>
+            <label class="block text-xs text-gray-400 mb-1">Full Name</label>
+            <input type="text" name="full_name" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm">
+        </div>
+        <div>
+            <label class="block text-xs text-gray-400 mb-1">Email Address</label>
+            <input type="email" name="email" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm">
+        </div>
+        <div>
+            <label class="block text-xs text-gray-400 mb-1">Phone Number</label>
+            <input type="text" name="phone" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm">
+        </div>
+        <div>
+            <label class="block text-xs text-gray-400 mb-1">Password</label>
+            <div class="relative">
+                <input type="password" id="reg_pass" name="password" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm pr-10">
+                <button type="button" onclick="togglePass('reg_pass', 'icon_r1')" class="absolute right-3 top-3 text-gray-400"><i id="icon_r1" class="fa-solid fa-eye"></i></button>
+            </div>
+        </div>
+        <div>
+            <label class="block text-xs text-gray-400 mb-1">Confirm Password</label>
+            <div class="relative">
+                <input type="password" id="reg_confirm" name="confirm_password" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm pr-10">
+                <button type="button" onclick="togglePass('reg_confirm', 'icon_r2')" class="absolute right-3 top-3 text-gray-400"><i id="icon_r2" class="fa-solid fa-eye"></i></button>
+            </div>
+        </div>
+        <div>
+            <label class="block text-xs text-gray-400 mb-1">Referral Code (Optional)</label>
+            <input type="text" name="referred_by" value="{{ ref }}" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm">
+        </div>
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 rounded-xl transition">Register Account</button>
+    </form>
+</div>
+
+<script>
+function togglePass(inputId, iconId) {
+    const input = document.getElementById(inputId);
+    const icon = document.getElementById(iconId);
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fa-solid fa-eye-slash';
+    } else {
+        input.type = 'password';
+        icon.className = 'fa-solid fa-eye';
+    }
+}
+</script>
+{% endblock %}
