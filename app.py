@@ -106,6 +106,13 @@ def seed_database():
         db.session.add(admin)
         db.session.commit()
 
+# --- AUTOMATIC INITIALIZATION FOR PRODUCTION (GUNICORN / RENDER) ---
+with app.app_context():
+    db.create_all()
+    seed_database()
+
+start_scheduler()
+
 # --- 4. AUTHORIZATION & MAIN NAVIGATION ROUTES ---
 
 @app.route('/')
@@ -668,10 +675,6 @@ def admin_approve_password(ticket_id):
         flash(f"Password reset approved for {user.full_name}.", "success")
     return redirect(url_for('admin_dashboard'))
 
-# --- 8. APPLICATION ENTRYPOINT ---
+# --- 8. LOCAL APPLICATION ENTRYPOINT ---
 if __name__ == '__main__':
-    with app.app_context():
-        db.create_all()
-        seed_database()
-    start_scheduler()
     app.run(debug=True, host='0.0.0.0', port=5000)
